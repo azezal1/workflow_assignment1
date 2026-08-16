@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                   xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                   xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                   xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                   id="Definitions_1"
+                   targetNamespace="http://bpmn.io/schema/bpmn">
+  
+  <bpmn:process id="EmployeeLeaveApproval" name="Employee Leave Approval Process" isExecutable="false">
+    
+    <!-- Start Event -->
+    <bpmn:startEvent id="StartEvent_1" name="Leave Request Initiated">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    
+    <!-- Task 1: Submit Leave Request -->
+    <bpmn:task id="Task_SubmitRequest" name="Submit Leave Request">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- Task 2: Check Leave Balance -->
+    <bpmn:task id="Task_CheckBalance" name="Check Leave Balance">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- Gateway 1: Leave Balance Decision -->
+    <bpmn:exclusiveGateway id="Gateway_LeaveBalance" name="Sufficient Balance?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sufficient</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Insufficient</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    
+    <!-- Insufficient Balance Path -->
+    <bpmn:task id="Task_NotifyInsufficient" name="Send Insufficient-Balance Notification">
+      <bpmn:incoming>Flow_Insufficient</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:endEvent id="EndEvent_Insufficient" name="End - Insufficient Balance">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+    
+    <!-- Sufficient Balance Path -->
+    <bpmn:task id="Task_SendToManager" name="Send Request to Manager">
+      <bpmn:incoming>Flow_Sufficient</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    
+    <!-- Gateway 2: Manager Decision -->
+    <bpmn:exclusiveGateway id="Gateway_ManagerDecision" name="Manager Approval?">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Approved</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Rejected</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    
+    <!-- Rejected Path -->
+    <bpmn:task id="Task_NotifyRejected" name="Send Rejection Notification">
+      <bpmn:incoming>Flow_Rejected</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:endEvent id="EndEvent_Rejected" name="End - Rejected">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+    </bpmn:endEvent>
+    
+    <!-- Approved Path -->
+    <bpmn:task id="Task_UpdateBalance" name="Update Leave Balance">
+      <bpmn:incoming>Flow_Approved</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:task id="Task_NotifyApproved" name="Send Approval Notification">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    
+    <bpmn:endEvent id="EndEvent_Approved" name="End - Approved">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+    </bpmn:endEvent>
+    
+    <!-- Sequence Flows -->
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_SubmitRequest"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_SubmitRequest" targetRef="Task_CheckBalance"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_CheckBalance" targetRef="Gateway_LeaveBalance"/>
+    <bpmn:sequenceFlow id="Flow_Insufficient" name="Insufficient" sourceRef="Gateway_LeaveBalance" targetRef="Task_NotifyInsufficient"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_NotifyInsufficient" targetRef="EndEvent_Insufficient"/>
+    <bpmn:sequenceFlow id="Flow_Sufficient" name="Sufficient" sourceRef="Gateway_LeaveBalance" targetRef="Task_SendToManager"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_SendToManager" targetRef="Gateway_ManagerDecision"/>
+    <bpmn:sequenceFlow id="Flow_Rejected" name="Rejected" sourceRef="Gateway_ManagerDecision" targetRef="Task_NotifyRejected"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_NotifyRejected" targetRef="EndEvent_Rejected"/>
+    <bpmn:sequenceFlow id="Flow_Approved" name="Approved" sourceRef="Gateway_ManagerDecision" targetRef="Task_UpdateBalance"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_UpdateBalance" targetRef="Task_NotifyApproved"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_NotifyApproved" targetRef="EndEvent_Approved"/>
+    
+  </bpmn:process>
+  
+  <!-- Diagram Information -->
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="EmployeeLeaveApproval">
+      
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="152" y="282" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="136" y="325" width="68" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="Task_SubmitRequest_di" bpmnElement="Task_SubmitRequest">
+        <dc:Bounds x="240" y="260" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="Task_CheckBalance_di" bpmnElement="Task_CheckBalance">
+        <dc:Bounds x="390" y="260" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="Gateway_LeaveBalance_di" bpmnElement="Gateway_LeaveBalance" isMarkerVisible="true">
+        <dc:Bounds x="545" y="275" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="542" y="332" width="56" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="Task_NotifyInsufficient_di" bpmnElement="Task_NotifyInsufficient">
+        <dc:Bounds x="670" y="140" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="EndEvent_Insufficient_di" bpmnElement="EndEvent_Insufficient">
+        <dc:Bounds x="842" y="162" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="826" y="205" width="68" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="Task_SendToManager_di" bpmnElement="Task_SendToManager">
+        <dc:Bounds x="670" y="360" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="Gateway_ManagerDecision_di" bpmnElement="Gateway_ManagerDecision" isMarkerVisible="true">
+        <dc:Bounds x="845" y="375" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="844" y="432" width="52" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="Task_NotifyRejected_di" bpmnElement="Task_NotifyRejected">
+        <dc:Bounds x="970" y="260" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="EndEvent_Rejected_di" bpmnElement="EndEvent_Rejected">
+        <dc:Bounds x="1142" y="282" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1120" y="325" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="Task_UpdateBalance_di" bpmnElement="Task_UpdateBalance">
+        <dc:Bounds x="970" y="480" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="Task_NotifyApproved_di" bpmnElement="Task_NotifyApproved">
+        <dc:Bounds x="1140" y="480" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      
+      <bpmndi:BPMNShape id="EndEvent_Approved_di" bpmnElement="EndEvent_Approved">
+        <dc:Bounds x="1312" y="502" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1290" y="545" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      
+      <!-- Edges -->
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="188" y="300"/>
+        <di:waypoint x="240" y="300"/>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="340" y="300"/>
+        <di:waypoint x="390" y="300"/>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="490" y="300"/>
+        <di:waypoint x="545" y="300"/>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_Insufficient_di" bpmnElement="Flow_Insufficient">
+        <di:waypoint x="570" y="275"/>
+        <di:waypoint x="570" y="180"/>
+        <di:waypoint x="670" y="180"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="588" y="163" width="54" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="770" y="180"/>
+        <di:waypoint x="842" y="180"/>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_Sufficient_di" bpmnElement="Flow_Sufficient">
+        <di:waypoint x="570" y="325"/>
+        <di:waypoint x="570" y="400"/>
+        <di:waypoint x="670" y="400"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="588" y="383" width="44" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="770" y="400"/>
+        <di:waypoint x="845" y="400"/>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_Rejected_di" bpmnElement="Flow_Rejected">
+        <di:waypoint x="870" y="375"/>
+        <di:waypoint x="870" y="300"/>
+        <di:waypoint x="970" y="300"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="885" y="283" width="43" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="1070" y="300"/>
+        <di:waypoint x="1142" y="300"/>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_Approved_di" bpmnElement="Flow_Approved">
+        <di:waypoint x="870" y="425"/>
+        <di:waypoint x="870" y="520"/>
+        <di:waypoint x="970" y="520"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="885" y="503" width="46" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="1070" y="520"/>
+        <di:waypoint x="1140" y="520"/>
+      </bpmndi:BPMNEdge>
+      
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="1240" y="520"/>
+        <di:waypoint x="1312" y="520"/>
+      </bpmndi:BPMNEdge>
+      
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  
+</bpmn:definitions>
